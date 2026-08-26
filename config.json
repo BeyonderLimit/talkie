@@ -1,0 +1,7 @@
+{
+  "device": 0,
+  "device_name": "HDA Intel PCH: ALC274 Analog (hw:0,0)",
+  "samplerate": 44100,
+  "model_path": "/home/sam/talkie/models/vosk-model-en-us-0.22-lgraph",
+  "punctuation_model_path": "/home/sam/talkie/models/vosk-recasepunc-en-0.22"
+}
