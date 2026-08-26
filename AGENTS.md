@@ -1,7 +1,8 @@
 # AGENTS.md
 
 Offline terminal dictation tool (Vosk speech recognition + curses TUI). Two
-standalone Python scripts, no package, no tests, no build system.
+standalone Python scripts, no package, no tests, no build system. User-facing
+docs live in `README.md`; this file is agent-only quirks.
 
 ## Commands
 
@@ -56,8 +57,37 @@ standalone Python scripts, no package, no tests, no build system.
   The TUI silences stderr and transformers/hf logging during the load because
   curses owns the terminal.
 
+## summarize_docs.py (documentation summarizer)
+
+- Local LLM summarizer: `venv/bin/python summarize_docs.py <input>`. Depends on
+  `llama-cpp-python` + `beautifulsoup4` (both now installed in the venv).
+- Models are GGUF files in `~/models/` (NOT the repo's `models/`); the default
+  model is auto-picked from `DEFAULT_MODEL_PREFERENCE` in the script. Override
+  with `--model <path>`. `--list-models` shows what's available.
+- HTML input is parsed/cleaned to Markdown by BeautifulSoup (nav/script/style
+  stripped). Markdown/text pass through. `--clean-only` skips the LLM and just
+  emits the cleaned Markdown — useful to verify parsing.
+- Output defaults to `~/talkie/summaries/dd-mm-yyyy-summary.md` (created
+  automatically; `-2`, `-3`, … suffixes avoid overwrites on the same day).
+  Override with `--output <path>` or print with `--stdout`.
+
+## talkie.py (unified TUI router)
+
+- Curses launcher that routes to the project's functions: `[D]` dictation
+  (runs `dictation.py` as a subprocess — the terminal is handed off and
+  restored via `def_prog_mode`/`reset_prog_mode`), `[S]` summarize docs,
+  `[M]` list `~/models/`, `[Q]` quit.
+- Summarize route runs in-process: prompts for the input file, lets you pick a
+  model (arrow keys or digit `0-9`), then shows the saved Markdown in a
+  scrollable view. Run it with `venv/bin/python talkie.py`.
+
 ## Git
 
-- Repo has no commits yet; `config.json`, `models/`, `transcripts/`, `venv/`
-  are untracked. `config.json` and `transcripts/` should stay untracked (machine
-  config + user output); the root has no `.gitignore`.
+- Repo is committed (has initial history). Tracked: `AGENTS.md`, `README.md`,
+  `dictation.py`, `setup_dictation.py`, plus `config.json`, `models/`
+  (large Vosk/recasepunc model blobs), `transcripts/` (user output), and
+  `__pycache__/`. Only `venv/` is untracked.
+- `config.json` and `transcripts/` being in git is unusual — don't treat them
+  as local-only machine config. Editing `config.json` changes committed state.
+- Never `git add .` blindly: `venv/` is huge and untracked, and `transcripts/`
+  /`__pycache__/` tend to accumulate noise. There is no `.gitignore`.
