@@ -1,0 +1,10 @@
+#!/bin/sh
+# talkie launcher — runs the unified TUI router with the project venv.
+set -e
+DIR="/home/sam/talkie"
+for v in "$DIR/venv/bin/python" "$DIR/.venv/bin/python"; do
+  if [ -x "$v" ]; then PY="$v"; break; fi
+done
+: "${PY:=python3}"
+cd "$DIR"
+exec "$PY" "$DIR/talkie.py" "$@"
